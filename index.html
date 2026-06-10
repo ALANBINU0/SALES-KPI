@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vortex IQ // Premium Sales KPI Dashboard</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Experience Vortex IQ, a high-performance sales analytics and KPI dashboard designed for real-time tracking, forecasting, and data export.">
+  <meta name="keywords" content="Sales Dashboard, KPI Tracker, Business Intelligence, Data Analytics, Chart.js Dashboard">
+  <meta name="author" content="Vortex IQ">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+  
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="app-sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-icon-wrapper">
+          <i data-lucide="activity" class="brand-icon"></i>
+        </div>
+        <span class="brand-name">VORTEX<span class="brand-accent">IQ</span></span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="active" data-tab="dashboard">
+            <a href="#dashboard">
+              <i data-lucide="layout-dashboard"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li data-tab="analytics">
+            <a href="#analytics">
+              <i data-lucide="line-chart"></i>
+              <span>Analytics</span>
+            </a>
+          </li>
+          <li data-tab="team">
+            <a href="#team">
+              <i data-lucide="users"></i>
+              <span>Sales Team</span>
+            </a>
+          </li>
+          <li data-tab="settings">
+            <a href="#settings">
+              <i data-lucide="settings"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-profile">
+        <div class="profile-avatar">
+          <span>JD</span>
+          <div class="status-indicator"></div>
+        </div>
+        <div class="profile-info">
+          <span class="profile-name">Jane Doe</span>
+          <span class="profile-role">Sales Director</span>
+        </div>
+        <button class="logout-btn" id="logout-button" title="Sign Out">
+          <i data-lucide="log-out"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="header">
+        <div class="header-left">
+          <div class="menu-toggle" id="sidebar-toggle" title="Toggle Sidebar">
+            <i data-lucide="menu"></i>
+          </div>
+          <div class="header-title-wrapper">
+            <h1 class="header-title">Sales Operations</h1>
+            <p class="header-subtitle" id="current-date-time">Loading system status...</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Live Global Search -->
+          <div class="search-wrapper">
+            <i data-lucide="search" class="search-icon"></i>
+            <input type="text" id="global-search" placeholder="Quick search transactions, representatives, regions..." aria-label="Global Search">
+            <span class="search-shortcut">⌘K</span>
+          </div>
+
+          <!-- Notification Hub -->
+          <div class="notification-trigger" id="notification-bell" title="System Notifications">
+            <i data-lucide="bell"></i>
+            <span class="notification-badge">3</span>
+          </div>
+
+          <!-- Refresh Indicator -->
+          <button class="action-btn-secondary" id="refresh-data-btn" title="Refresh Live Data">
+            <i data-lucide="refresh-cw"></i>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard Controls Section -->
+      <section class="dashboard-controls">
+        <div class="controls-left">
+          <!-- Date Range Presets -->
+          <div class="date-presets" id="date-range-presets">
+            <button class="preset-btn" data-range="today">Today</button>
+            <button class="preset-btn" data-range="7d">Last 7 Days</button>
+            <button class="preset-btn active" data-range="30d">Last 30 Days</button>
+            <button class="preset-btn" data-range="ytd">Year to Date</button>
+          </div>
+
+          <!-- Category and Region Filters -->
+          <div class="filters-dropdowns">
+            <div class="select-wrapper">
+              <i data-lucide="map-pin" class="select-icon"></i>
+              <select id="filter-region" aria-label="Filter by Region">
+                <option value="all">All Regions</option>
+                <option value="North">North America</option>
+                <option value="Europe">Europe</option>
+                <option value="APAC">Asia Pacific</option>
+                <option value="LATAM">Latin America</option>
+              </select>
+            </div>
+
+            <div class="select-wrapper">
+              <i data-lucide="tag" class="select-icon"></i>
+              <select id="filter-category" aria-label="Filter by Product Category">
+                <option value="all">All Categories</option>
+                <option value="Enterprise SaaS">Enterprise SaaS</option>
+                <option value="Professional Services">Professional Services</option>
+                <option value="Hardware Integrations">Hardware Integrations</option>
+                <option value="Cloud Consulting">Cloud Consulting</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-right">
+          <!-- Data management options -->
+          <button class="action-btn-primary" id="regenerate-data-btn">
+            <i data-lucide="sparkles"></i>
+            <span>Simulate New Data</span>
+          </button>
+
+          <div class="export-dropdown-wrapper">
+            <button class="action-btn-secondary" id="export-trigger">
+              <i data-lucide="download"></i>
+              <span>Export Reports</span>
+            </button>
+            <div class="export-menu" id="export-menu-dropdown">
+              <button class="export-option" id="export-csv-btn">
+                <i data-lucide="file-spreadsheet" class="csv-icon"></i>
+                <span>Export as CSV</span>
+              </button>
+              <button class="export-option" id="export-json-btn">
+                <i data-lucide="file-json" class="json-icon"></i>
+                <span>Export as JSON</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- KPI Summary Grid -->
+      <section class="kpi-grid">
+        <!-- Card 1: Revenue -->
+        <div class="kpi-card" id="kpi-revenue">
+          <div class="kpi-card-header">
+            <span class="kpi-title">Gross Revenue</span>
+            <div class="kpi-icon-container revenue-color">
+              <i data-lucide="dollar-sign"></i>
+            </div>
+          </div>
+          <div class="kpi-card-body">
+            <h2 class="kpi-value" id="kpi-revenue-val">$0.00</h2>
+            <div class="kpi-trend" id="kpi-revenue-trend">
+              <i data-lucide="trending-up" class="trend-icon"></i>
+              <span class="trend-text">0.0% vs last period</span>
+            </div>
+          </div>
+          <div class="kpi-sparkline-container">
+            <canvas id="sparkline-revenue" height="50"></canvas>
+          </div>
+        </div>
+
+        <!-- Card 2: Growth -->
+        <div class="kpi-card" id="kpi-deals">
+          <div class="kpi-card-header">
+            <span class="kpi-title">Closed Deals</span>
+            <div class="kpi-icon-container deals-color">
+              <i data-lucide="shopping-bag"></i>
+            </div>
+          </div>
+          <div class="kpi-card-body">
+            <h2 class="kpi-value" id="kpi-deals-val">0</h2>
+            <div class="kpi-trend" id="kpi-deals-trend">
+              <i data-lucide="trending-up" class="trend-icon"></i>
+              <span class="trend-text">0.0% vs last period</span>
+            </div>
+          </div>
+          <div class="kpi-sparkline-container">
+            <canvas id="sparkline-deals" height="50"></canvas>
+          </div>
+        </div>
+
+        <!-- Card 3: Conversion Rate -->
+        <div class="kpi-card" id="kpi-conversion">
+          <div class="kpi-card-header">
+            <span class="kpi-title">Conversion Rate</span>
+            <div class="kpi-icon-container conversion-color">
+              <i data-lucide="percent"></i>
+            </div>
+          </div>
+          <div class="kpi-card-body">
+            <h2 class="kpi-value" id="kpi-conversion-val">0.0%</h2>
+            <div class="kpi-trend" id="kpi-conversion-trend">
+              <i data-lucide="trending-down" class="trend-icon down"></i>
+              <span class="trend-text">0.0% vs last period</span>
+            </div>
+          </div>
+          <div class="kpi-sparkline-container">
+            <canvas id="sparkline-conversion" height="50"></canvas>
+          </div>
+        </div>
+
+        <!-- Card 4: Average Order Value -->
+        <div class="kpi-card" id="kpi-aov">
+          <div class="kpi-card-header">
+            <span class="kpi-title">Avg. Ticket Size</span>
+            <div class="kpi-icon-container aov-color">
+              <i data-lucide="shopping-cart"></i>
+            </div>
+          </div>
+          <div class="kpi-card-body">
+            <h2 class="kpi-value" id="kpi-aov-val">$0.00</h2>
+            <div class="kpi-trend" id="kpi-aov-trend">
+              <i data-lucide="trending-up" class="trend-icon"></i>
+              <span class="trend-text">0.0% vs last period</span>
+            </div>
+          </div>
+          <div class="kpi-sparkline-container">
+            <canvas id="sparkline-aov" height="50"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Visualizations Grid -->
+      <section class="charts-grid">
+        <!-- Main Sales Trend -->
+        <div class="chart-panel large-chart">
+          <div class="chart-header">
+            <div class="chart-title-group">
+              <h3 class="panel-title">Revenue & Sales Performance</h3>
+              <p class="panel-subtitle">Historical gross revenue trends with moving average</p>
+            </div>
+            <div class="chart-actions">
+              <div class="btn-toggle-group">
+                <button class="toggle-btn active" id="chart-type-line" title="Line View"><i data-lucide="line-chart"></i></button>
+                <button class="toggle-btn" id="chart-type-bar" title="Bar View"><i data-lucide="bar-chart-3"></i></button>
+              </div>
+            </div>
+          </div>
+          <div class="chart-body">
+            <canvas id="main-trend-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Breakdown Panel 1: Product Categories -->
+        <div class="chart-panel">
+          <div class="chart-header">
+            <div class="chart-title-group">
+              <h3 class="panel-title">Sales by Category</h3>
+              <p class="panel-subtitle">Revenue distribution across service types</p>
+            </div>
+          </div>
+          <div class="chart-body doughnut-body">
+            <canvas id="category-doughnut-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Breakdown Panel 2: Regional Performance -->
+        <div class="chart-panel">
+          <div class="chart-header">
+            <div class="chart-title-group">
+              <h3 class="panel-title">Region Breakdown</h3>
+              <p class="panel-subtitle">Total sales comparison by territory</p>
+            </div>
+          </div>
+          <div class="chart-body horizontal-bar-body">
+            <canvas id="region-bar-chart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detailed Analytics & Leaderboard Section -->
+      <section class="details-grid">
+        <!-- Leaderboard Card -->
+        <div class="details-panel leaderboard-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">Sales Representatives</h3>
+              <p class="panel-subtitle">Top-performing executives by deal volume</p>
+            </div>
+          </div>
+          <div class="panel-body leaderboard-list" id="sales-leaderboard-container">
+            <!-- Dynamic Sales Rep Items -->
+            <div class="leaderboard-skeleton">
+              <div class="skeleton-line short"></div>
+              <div class="skeleton-line"></div>
+              <div class="skeleton-line"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Transactions Table Card -->
+        <div class="details-panel transactions-panel">
+          <div class="panel-header flex-header">
+            <div class="panel-title-group">
+              <h3 class="panel-title">Transaction Ledger</h3>
+              <p class="panel-subtitle">Detailed log of accounts and item sales</p>
+            </div>
+            
+            <div class="table-filters">
+              <div class="status-filters" id="table-status-filters">
+                <button class="status-filter-btn active" data-status="all">All</button>
+                <button class="status-filter-btn" data-status="Completed">Completed</button>
+                <button class="status-filter-btn" data-status="Pending">Pending</button>
+                <button class="status-filter-btn" data-status="Cancelled">Cancelled</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table class="data-table" id="transactions-table">
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="id">Order ID <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                  <th class="sortable" data-sort="date">Date <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                  <th class="sortable" data-sort="customer">Customer <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                  <th class="sortable" data-sort="category">Category <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                  <th class="sortable" data-sort="rep">Representative <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                  <th class="sortable amount-col" data-sort="amount">Amount <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                  <th class="sortable status-col" data-sort="status">Status <i data-lucide="chevrons-up-down" class="sort-icon"></i></th>
+                </tr>
+              </thead>
+              <tbody id="transactions-table-body">
+                <!-- Dynamically populated rows -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <div class="table-info" id="table-pagination-info">
+              Showing 1-10 of 100 entries
+            </div>
+            <div class="table-pagination" id="table-pagination-controls">
+              <button class="pagination-btn" id="prev-page-btn" disabled><i data-lucide="chevron-left"></i></button>
+              <div class="pagination-pages" id="pagination-pages-list">
+                <!-- Page numbers generated here -->
+              </div>
+              <button class="pagination-btn" id="next-page-btn"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-notifications-container"></div>
+
+  <!-- Main JavaScript File -->
+  <script src="app.js"></script>
+</body>
+</html>
